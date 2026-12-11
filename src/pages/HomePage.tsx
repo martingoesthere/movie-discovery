@@ -1,5 +1,4 @@
-import { Link } from "react-router";
-import { MovieCard } from "../components/MovieCard";
+import { MovieGrid } from "../components/MovieGrid";
 import { useMovies } from "../hooks/useMovies";
 
 export function HomePage() {
@@ -29,19 +28,7 @@ export function HomePage() {
         <p className="text-slate-400">No movies found.</p>
       )}
 
-      {movies.length > 0 && (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-          {movies.map((movie) => (
-            <Link
-              key={movie.id}
-              to={`/movie/${movie.id}`}
-              className="block rounded-lg transition hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
-            >
-              <MovieCard movie={movie} />
-            </Link>
-          ))}
-        </div>
-      )}
+      {movies.length > 0 && <MovieGrid movies={movies} />}
     </>
   );
 }

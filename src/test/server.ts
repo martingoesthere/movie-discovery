@@ -32,6 +32,18 @@ export const testMovieDetails: MovieDetails = {
   ],
 };
 
+export const testSearchResults: Movie[] = [
+  testMovies[1],
+  {
+    id: 604,
+    title: "The Matrix Reloaded",
+    overview: "Neo and the rebels fight the machines.",
+    poster_path: null,
+    release_date: "2003-05-15",
+    vote_average: 7.0,
+  },
+];
+
 function hasValidToken(request: Request): boolean {
   return request.headers.get("Authorization") === "Bearer test-token";
 }
@@ -65,6 +77,20 @@ export const handlers = [
       { status_message: "The resource you requested could not be found." },
       { status: 404 },
     );
+  }),
+
+  http.get(`${TMDB_URL}/search/movie`, ({ request }) => {
+    if (!hasValidToken(request)) {
+      return invalidTokenResponse();
+    }
+
+    const query = new URL(request.url).searchParams.get("query") ?? "";
+
+    if (query.toLowerCase().includes("matrix")) {
+      return HttpResponse.json({ results: testSearchResults });
+    }
+
+    return HttpResponse.json({ results: [] });
   }),
 ];
 

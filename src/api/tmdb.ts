@@ -52,8 +52,8 @@ function tmdbGet(path: string): Promise<Response> {
   });
 }
 
-export async function fetchPopularMovies(): Promise<Movie[]> {
-  const response = await tmdbGet("/movie/popular?language=en-US&page=1");
+async function fetchMovieList(path: string): Promise<Movie[]> {
+  const response = await tmdbGet(path);
 
   if (!response.ok) {
     throw new Error(`TMDB request failed with status ${response.status}`);
@@ -66,6 +66,16 @@ export async function fetchPopularMovies(): Promise<Movie[]> {
   }
 
   return data.results;
+}
+
+export function fetchPopularMovies(): Promise<Movie[]> {
+  return fetchMovieList("/movie/popular?language=en-US&page=1");
+}
+
+export function searchMovies(query: string): Promise<Movie[]> {
+  return fetchMovieList(
+    `/search/movie?query=${encodeURIComponent(query)}&include_adult=false&language=en-US&page=1`,
+  );
 }
 
 export async function fetchMovieDetails(id: string): Promise<MovieDetails> {

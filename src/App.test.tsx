@@ -119,4 +119,15 @@ describe("App: navigation", () => {
       screen.getByRole("link", { name: "Go to the home page" }),
     ).toHaveAttribute("href", "/");
   });
+
+  it("opens the search page from the top bar", async () => {
+    const user = userEvent.setup();
+    renderApp();
+
+    await user.click(screen.getByRole("link", { name: "Search" }));
+
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Search" }),
+    ).toBeInTheDocument();
+  });
 });

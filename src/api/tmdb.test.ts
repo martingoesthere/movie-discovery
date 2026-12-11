@@ -4,8 +4,15 @@ import {
   fetchMovieDetails,
   fetchPopularMovies,
   MovieNotFoundError,
+  searchMovies,
 } from "./tmdb";
-import { server, testMovieDetails, testMovies, TMDB_URL } from "../test/server";
+import {
+  server,
+  testMovieDetails,
+  testMovies,
+  testSearchResults,
+  TMDB_URL,
+} from "../test/server";
 
 describe("fetchPopularMovies", () => {
   it("returns the popular movies", async () => {
@@ -78,5 +85,25 @@ describe("fetchMovieDetails", () => {
     );
 
     await expect(fetchMovieDetails("550")).rejects.toThrow("status 500");
+  });
+});
+
+describe("searchMovies", () => {
+  it("returns the movies that match the search", async () => {
+    const movies = await searchMovies("matrix");
+
+    expect(movies).toEqual(testSearchResults);
+  });
+
+  it("sends words with spaces safely", async () => {
+    const movies = await searchMovies("the matrix");
+
+    expect(movies).toEqual(testSearchResults);
+  });
+
+  it("returns an empty list when nothing matches", async () => {
+    const movies = await searchMovies("zzz");
+
+    expect(movies).toEqual([]);
   });
 });

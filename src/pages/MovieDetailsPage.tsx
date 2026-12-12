@@ -4,6 +4,8 @@ import type { MovieDetails } from "../types/movie";
 import { formatRuntime } from "../utils/formatRuntime";
 import { NotFoundPage } from "./NotFoundPage";
 
+import { FavoriteButton } from "../components/FavoriteButton";
+
 const POSTER_BASE_URL = "https://image.tmdb.org/t/p/w500";
 
 export function MovieDetailsPage() {
@@ -83,7 +85,10 @@ function MovieInfo({ movie }: MovieInfoProps) {
       )}
 
       <div>
-        <h1 className="text-3xl font-bold text-white">{movie.title}</h1>
+        <div className="flex items-start gap-4">
+          <h1 className="text-3xl font-bold text-white">{movie.title}</h1>
+          <FavoriteButton movie={movie} />
+        </div>
         <p className="mt-2 text-slate-400">{details}</p>
 
         {movie.genres.length > 0 && (

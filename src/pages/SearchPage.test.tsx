@@ -1,10 +1,11 @@
 import { describe, it, expect, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter, Route, Routes, useLocation } from "react-router";
+import { Route, Routes, useLocation } from "react-router";
 import { http, HttpResponse } from "msw";
 import { SearchPage } from "./SearchPage";
 import { server, TMDB_URL } from "../test/server";
+import { renderWithProviders } from "../test/renderWithProviders";
 
 function ShowAddress() {
   const location = useLocation();
@@ -12,13 +13,14 @@ function ShowAddress() {
 }
 
 function renderSearchPage(startAddress = "/search") {
-  render(
-    <MemoryRouter initialEntries={[startAddress]}>
+  renderWithProviders(
+    <>
       <Routes>
         <Route path="/search" element={<SearchPage />} />
       </Routes>
       <ShowAddress />
-    </MemoryRouter>,
+    </>,
+    startAddress,
   );
 }
 

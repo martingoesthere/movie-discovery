@@ -1,17 +1,13 @@
 import { describe, it, expect } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router";
 import { http, HttpResponse } from "msw";
 import App from "./App";
 import { server, TMDB_URL } from "./test/server";
+import { renderWithProviders } from "./test/renderWithProviders";
 
 function renderApp(startAddress = "/") {
-  return render(
-    <MemoryRouter initialEntries={[startAddress]}>
-      <App />
-    </MemoryRouter>,
-  );
+  return renderWithProviders(<App />, startAddress);
 }
 
 describe("App: home page", () => {
@@ -128,6 +124,67 @@ describe("App: navigation", () => {
 
     expect(
       screen.getByRole("heading", { level: 1, name: "Search" }),
+    ).toBeInTheDocument();
+  });
+});
+
+describe("App: favorites", () => {
+  it("saves a movie on the home page and shows it on the Favorites page", async () => {
+    const user = userEvent.setup();
+    renderApp();
+
+    expect(
+      screen.getByRole("link", { name: "Favorites (0)" }),
+    ).toBeInTheDocument();
+
+    await user.click(
+      await screen.findByRole("button", {
+        name: "Add Fight Club to favorites",
+      }),
+    );
+
+    await user.click(screen.getByRole("link", { name: "Favorites (1)" }));
+
+    expect(
+      screen.getByRole("heading", { level: 1, name: "My favorites" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Fight Club" }),
+    ).toBeInTheDocument();
+  });
+
+  it("shows the saved heart on the movie page too", async () => {
+    const user = userEvent.setup();
+    renderApp();
+
+    await user.click(
+      await screen.findByRole("button", {
+        name: "Add Fight Club to favorites",
+      }),
+    );
+    await user.click(screen.getByRole("link", { name: /Fight Club/ }));
+
+    expect(
+      await screen.findByRole("button", {
+        name: "Remove Fight Club from favorites",
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it("remembers favorites after the app is closed and opened again", async () => {
+    const user = userEvent.setup();
+    const { unmount } = renderApp();
+
+    await user.click(
+      await screen.findByRole("button", {
+        name: "Add Fight Club to favorites",
+      }),
+    );
+    unmount();
+    renderApp();
+
+    expect(
+      screen.getByRole("link", { name: "Favorites (1)" }),
     ).toBeInTheDocument();
   });
 });

@@ -5,6 +5,7 @@ import { http, HttpResponse } from "msw";
 import App from "./App";
 import { server, TMDB_URL } from "./test/server";
 import { renderWithProviders } from "./test/renderWithProviders";
+import { saveUser } from "./utils/authStorage";
 
 function renderApp(startAddress = "/") {
   return renderWithProviders(<App />, startAddress);
@@ -130,6 +131,7 @@ describe("App: navigation", () => {
 
 describe("App: favorites", () => {
   it("saves a movie on the home page and shows it on the Favorites page", async () => {
+    saveUser({ name: "Martin" });
     const user = userEvent.setup();
     renderApp();
 
@@ -146,7 +148,7 @@ describe("App: favorites", () => {
     await user.click(screen.getByRole("link", { name: "Favorites (1)" }));
 
     expect(
-      screen.getByRole("heading", { level: 1, name: "My favorites" }),
+      await screen.findByRole("heading", { level: 1, name: "My favorites" }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { name: "Fight Club" }),
@@ -186,5 +188,47 @@ describe("App: favorites", () => {
     expect(
       screen.getByRole("link", { name: "Favorites (1)" }),
     ).toBeInTheDocument();
+  });
+
+  // 🔒 MD-108: login
+
+  it("asks logged-out users to log in, then shows their favorites", async () => {
+    const user = userEvent.setup();
+    renderApp();
+
+    await user.click(screen.getByRole("link", { name: "Favorites (0)" }));
+
+    expect(
+      screen.getByText("Please log in to see your favorites."),
+    ).toBeInTheDocument();
+
+    await user.type(screen.getByLabelText("Name"), "Martin");
+    await user.type(screen.getByLabelText("Password"), "1234");
+    await user.click(screen.getByRole("button", { name: "Log in" }));
+
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "My favorites" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Hi, Martin")).toBeInTheDocument();
+  });
+
+  it("logs out from the Favorites page and goes home", async () => {
+    const user = userEvent.setup();
+    saveUser({ name: "Martin" });
+    renderApp("/favorites");
+
+    expect(
+      screen.getByRole("heading", { level: 1, name: "My favorites" }),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Log out" }));
+
+    expect(
+      await screen.findByRole("heading", {
+        level: 1,
+        name: "Popular right now",
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Log in" })).toBeInTheDocument();
   });
 });

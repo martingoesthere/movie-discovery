@@ -1,17 +1,17 @@
 import { describe, it, expect } from "vitest";
-import { render, screen } from "@testing-library/react";
-import { MemoryRouter, Route, Routes } from "react-router";
+import { screen } from "@testing-library/react";
+import { Route, Routes } from "react-router";
 import { http, HttpResponse } from "msw";
 import { MovieDetailsPage } from "./MovieDetailsPage";
 import { server, TMDB_URL } from "../test/server";
+import { renderWithProviders } from "../test/renderWithProviders";
 
 function renderPage(id: string) {
-  render(
-    <MemoryRouter initialEntries={[`/movie/${id}`]}>
-      <Routes>
-        <Route path="/movie/:id" element={<MovieDetailsPage />} />
-      </Routes>
-    </MemoryRouter>,
+  renderWithProviders(
+    <Routes>
+      <Route path="/movie/:id" element={<MovieDetailsPage />} />
+    </Routes>,
+    `/movie/${id}`,
   );
 }
 
